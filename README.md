@@ -13,8 +13,11 @@ Outros comandos: `npm run test`, `npm run typecheck`, `npm run build`.
 ## Docker
 
 ```bash
+mkdir -p reports
 AWS_PROFILE=<perfil> docker compose up --build
 ```
+
+O serviço `auditor` roda com o seu usuário do host (`UID`/`GID`, padrão 1000) para ler `~/.aws` e gravar em `./reports`. Se o seu usuário for diferente, exporte `UID` e `GID` antes de subir.
 
 Abra `http://127.0.0.1:8081`. O nginx serve a SPA e repassa `/api/` para o serviço `auditor`, que não publica portas. Os relatórios ficam em `./reports` e `~/.aws` é montado somente leitura.
 
