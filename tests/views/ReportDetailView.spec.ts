@@ -57,12 +57,13 @@ describe('ReportDetailView', () => {
     expect(vi.mocked(getReport)).toHaveBeenCalledWith('abc')
   })
 
-  it('filtrar por severidade esconde as demais e atualiza o contador', async () => {
+  it('desmarcar LOW esconde as LOW e atualiza o contador', async () => {
     vi.mocked(getReport).mockResolvedValue(report())
     const w = await setup()
-    await w.find('input[value="CRITICAL"]').setValue(true)
-    expect(w.findAll('tbody tr')).toHaveLength(1)
-    expect(w.text()).toContain('1 de 3 findings')
+    await w.find('input[value="LOW"]').setValue(false)
+    expect(w.findAll('tbody tr')).toHaveLength(2)
+    expect(w.text()).not.toContain('low-1')
+    expect(w.text()).toContain('2 de 3 findings')
   })
 
   it('sem findings mostra mensagem própria', async () => {
