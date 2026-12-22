@@ -23,6 +23,8 @@ Abra `http://127.0.0.1:8081`. O nginx serve a SPA e repassa `/api/` para o servi
 
 Como `~/.aws` é somente leitura, perfis SSO cujo token precise ser renovado exigem rodar `aws sso login` no host antes do `docker compose up`.
 
+O serviço `redis` guarda o resultado de cada scan por 30 minutos: repetir o mesmo scan nesse prazo devolve o mesmo relatório, sem consultar os recursos na AWS de novo. O cache não publica porta nem grava em disco; para esvaziá-lo antes do prazo, rode `docker compose restart redis`.
+
 ## Aviso de segurança
 
 A API dispara scans na AWS com as suas credenciais. Por isso o compose publica a porta apenas em `127.0.0.1`: não exponha `8081` na rede nem em `0.0.0.0`.
