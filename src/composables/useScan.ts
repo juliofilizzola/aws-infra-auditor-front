@@ -5,7 +5,8 @@ import type { Scan, ScanRequest } from '@/api/types'
 export function useScan(intervalMs = 2000, onDone?: (reportId: string) => void) {
   const scan = ref<Scan | null>(null)
   const error = ref<string | null>(null)
-  const busy = computed(() => scan.value?.status === 'running')
+  const starting = ref(false) // cobre o POST em andamento (duplo clique)
+  const busy = computed(() => starting.value || scan.value?.status === 'running')
   let timer: ReturnType<typeof setTimeout> | undefined
   let stopped = false
 
@@ -38,6 +39,7 @@ export function useScan(intervalMs = 2000, onDone?: (reportId: string) => void) 
   async function start(req: ScanRequest) {
     stop()
     error.value = null
+    starting.value = true
     try {
       scan.value = await startScan(req)
     } catch (e) {
@@ -47,7 +49,10 @@ export function useScan(intervalMs = 2000, onDone?: (reportId: string) => void) 
           ? 'Já existe um scan em andamento'
           : (e as Error).message
       return
+    } finally {
+      starting.value = false
     }
+    if (stopped) return
     schedule(scan.value.id)
   }
 
