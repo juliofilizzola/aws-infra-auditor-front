@@ -20,15 +20,15 @@ function onSubmit() {
 </script>
 
 <template>
-  <form class="scan-form" @submit.prevent="onSubmit">
-    <label>
+  <form class="scan-form form-row" @submit.prevent="onSubmit">
+    <label class="field">
       Regiões
-      <input v-model="regions" name="regions" type="text" placeholder="us-east-1,sa-east-1 ou all" />
+      <input v-model="regions" class="mono" name="regions" type="text" placeholder="us-east-1,sa-east-1 ou all" />
     </label>
-    <label>
+    <label class="field">
       Tags obrigatórias
-      <input v-model="tags" name="tags" type="text" />
+      <input v-model="tags" class="mono" name="tags" type="text" />
     </label>
-    <button type="submit" :disabled="disabled">Iniciar scan</button>
+    <button type="submit" class="btn" :disabled="disabled">Iniciar scan</button>
   </form>
 </template>

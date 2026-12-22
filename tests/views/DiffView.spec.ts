@@ -55,9 +55,9 @@ describe('DiffView', () => {
     vi.mocked(getDiff).mockResolvedValue(diff())
     const { w } = await setup('?old=a&new=b')
     expect(vi.mocked(getDiff)).toHaveBeenCalledWith('a', 'b')
-    expect(w.text()).toContain('Novas (2)')
-    expect(w.text()).toContain('Resolvidas (1)')
-    expect(w.text()).toContain('Sem mudança: 4')
+    expect(w.text()).toContain('Novos findings · 2')
+    expect(w.text()).toContain('Resolvidos · 1')
+    expect(w.text()).toContain('Sem mudança4')
     expect(w.findAll('tbody tr')).toHaveLength(3)
   })
 
@@ -96,7 +96,7 @@ describe('DiffView', () => {
     vi.mocked(getDiff).mockResolvedValue(diff())
     await w.find('.error-state button').trigger('click')
     await flushPromises()
-    expect(w.text()).toContain('Novas (2)')
+    expect(w.text()).toContain('Novos findings · 2')
   })
 
   it('falha em listReports também mostra ErrorState', async () => {
@@ -119,18 +119,18 @@ describe('DiffView', () => {
     await flushPromises()
     expect(vi.mocked(getDiff)).toHaveBeenLastCalledWith('a', 'b')
     expect(w.find('.error-state').exists()).toBe(false)
-    expect(w.text()).toContain('Novas (2)')
+    expect(w.text()).toContain('Novos findings · 2')
   })
 
   it('trocar o par limpa o resultado anterior enquanto carrega', async () => {
     vi.mocked(listReports).mockResolvedValue([summary('a'), summary('b'), summary('c')])
     vi.mocked(getDiff).mockResolvedValueOnce(diff())
     const { w } = await setup('?old=a&new=b')
-    expect(w.text()).toContain('Novas (2)')
+    expect(w.text()).toContain('Novos findings · 2')
     vi.mocked(getDiff).mockReturnValue(new Promise(() => {}))
     await w.findAll('select')[1].setValue('c')
     await flushPromises()
-    expect(w.text()).not.toContain('Novas (2)')
+    expect(w.text()).not.toContain('Novos findings · 2')
     expect(w.text()).toContain('Carregando')
   })
 })

@@ -23,7 +23,7 @@ describe('FindingsTable', () => {
   it('mostra as colunas e uma linha por finding', () => {
     const w = mount(FindingsTable, { props: { findings: [hostile, hostile] } })
     expect(w.findAll('th').map((h) => h.text())).toEqual([
-      'Severidade', 'Regra', 'Serviço', 'Região', 'Recurso', 'Mensagem',
+      'Severidade', 'Serviço', 'Região', 'Recurso', 'Problema',
     ])
     expect(w.findAll('tbody tr')).toHaveLength(2)
   })
