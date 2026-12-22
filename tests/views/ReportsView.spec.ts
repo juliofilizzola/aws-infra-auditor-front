@@ -55,6 +55,12 @@ describe('ReportsView', () => {
     ])
   })
 
+  it('destaca o relatório mais recente', async () => {
+    vi.mocked(listReports).mockResolvedValue([older, newer])
+    const { w } = await setup()
+    expect(w.find('#last-h .mono').text()).toBe('b')
+  })
+
   it('mostra mensagem de lista vazia', async () => {
     vi.mocked(listReports).mockResolvedValue([])
     const { w } = await setup()
