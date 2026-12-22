@@ -21,6 +21,8 @@ O serviço `auditor` roda com o seu usuário do host (`UID`/`GID`, padrão 1000)
 
 Abra `http://127.0.0.1:8081`. O nginx serve a SPA e repassa `/api/` para o serviço `auditor`, que não publica portas. Os relatórios ficam em `./reports` e `~/.aws` é montado somente leitura.
 
+Como `~/.aws` é somente leitura, perfis SSO cujo token precise ser renovado exigem rodar `aws sso login` no host antes do `docker compose up`.
+
 ## Aviso de segurança
 
 A API dispara scans na AWS com as suas credenciais. Por isso o compose publica a porta apenas em `127.0.0.1`: não exponha `8081` na rede nem em `0.0.0.0`.
