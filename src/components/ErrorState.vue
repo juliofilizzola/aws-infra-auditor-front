@@ -4,8 +4,8 @@ defineEmits<{ retry: [] }>()
 </script>
 
 <template>
-  <div class="error-state" role="alert">
+  <div class="error-state card" role="alert">
     <p>{{ message }}</p>
-    <button type="button" @click="$emit('retry')">Tentar de novo</button>
+    <button type="button" class="btn btn-outline" @click="$emit('retry')">Tentar de novo</button>
   </div>
 </template>
