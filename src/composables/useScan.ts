@@ -1,5 +1,6 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { ApiError, getScan, startScan } from '@/api/client'
+import { HttpStatus } from '@/api/httpStatus'
 import type { Scan, ScanRequest } from '@/api/types'
 
 export function useScan(intervalMs = 2000, onDone?: (reportId: string) => void) {
@@ -45,7 +46,7 @@ export function useScan(intervalMs = 2000, onDone?: (reportId: string) => void) 
     } catch (e) {
       scan.value = null
       error.value =
-        e instanceof ApiError && e.status === 409
+        e instanceof ApiError && e.status === HttpStatus.Conflict
           ? 'Já existe um scan em andamento'
           : (e as Error).message
       return
