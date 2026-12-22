@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getReport } from '@/api/client'
+import { HttpStatus } from '@/api/httpStatus'
 import { SEVERITIES } from '@/api/types'
 import { filterFindings, filterOptions, sortBySeverity, type FindingFilter } from '@/lib/findings'
 import { useAsync } from '@/composables/useAsync'
@@ -26,7 +27,7 @@ const formatTags = (tags: Record<string, string> = {}) =>
 
 <template>
   <ErrorState
-    v-if="report.error.value && ![400, 404].includes(report.error.value.status)"
+    v-if="report.error.value && ![HttpStatus.BadRequest, HttpStatus.NotFound].includes(report.error.value.status)"
     :message="report.error.value.message"
     @retry="report.run"
   />
