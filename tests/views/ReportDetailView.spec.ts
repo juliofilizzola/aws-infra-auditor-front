@@ -97,6 +97,13 @@ describe('ReportDetailView', () => {
     expect(w.find('a').attributes('href')).toBe('/')
   })
 
+  it('400 (id inválido) também mostra não encontrado', async () => {
+    vi.mocked(getReport).mockRejectedValueOnce(new ApiError(400, 'invalid report id'))
+    const w = await setup()
+    expect(w.text()).toContain('Relatório não encontrado')
+    expect(w.find('.error-state').exists()).toBe(false)
+  })
+
   it('outro erro mostra ErrorState e tenta de novo', async () => {
     vi.mocked(getReport).mockRejectedValueOnce(new ApiError(0, 'Não foi possível falar com a API'))
     const w = await setup()

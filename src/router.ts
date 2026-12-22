@@ -9,5 +9,6 @@ export const router = createRouter({
     { path: '/', name: 'reports', component: ReportsView },
     { path: '/reports/:id', name: 'report', component: ReportDetailView },
     { path: '/diff', name: 'diff', component: DiffView },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

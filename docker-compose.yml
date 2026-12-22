@@ -1,0 +1,19 @@
+services:
+  auditor:
+    build: ../aws-infra-auditor
+    command: serve --addr 0.0.0.0:8080 --allowed-hosts auditor --reports-dir /reports
+    # Run as the host user: ~/.aws is mode 600 and ./reports must be writable.
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+      AWS_CONFIG_FILE: /aws/config
+      AWS_SHARED_CREDENTIALS_FILE: /aws/credentials
+    volumes:
+      - ~/.aws:/aws:ro
+      - ./reports:/reports
+  front:
+    build: .
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - auditor

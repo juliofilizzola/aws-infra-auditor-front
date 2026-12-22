@@ -17,7 +17,6 @@ const diff = useAsync(() => getDiff(oldId.value, newId.value))
 
 const same = computed(() => !!oldId.value && oldId.value === newId.value)
 const ready = computed(() => !!oldId.value && !!newId.value && !same.value)
-const error = computed(() => reports.error.value ?? diff.error.value)
 const empty = computed(() => {
   const d = diff.data.value
   return !!d && d.new.length === 0 && d.resolved.length === 0
@@ -27,13 +26,9 @@ const label = (r: { id: string; generated_at: string }) =>
 
 // diff from a stale pair must not linger when the selection becomes invalid
 function load() {
+  diff.data.value = null
+  diff.error.value = null
   if (ready.value) diff.run()
-  else diff.data.value = null
-}
-
-function retry() {
-  if (reports.error.value) reports.run()
-  if (diff.error.value) diff.run()
 }
 
 watch([oldId, newId], () => {
@@ -49,7 +44,7 @@ onMounted(() => {
 
 <template>
   <h1>Comparação</h1>
-  <ErrorState v-if="error" :message="error.message" @retry="retry" />
+  <ErrorState v-if="reports.error.value" :message="reports.error.value.message" @retry="reports.run" />
   <template v-else>
     <div class="filters">
       <select v-model="oldId" aria-label="Relatório antigo">
@@ -62,7 +57,8 @@ onMounted(() => {
       </select>
     </div>
 
-    <p v-if="same">Escolha relatórios diferentes</p>
+    <ErrorState v-if="diff.error.value" :message="diff.error.value.message" @retry="diff.run" />
+    <p v-else-if="same">Escolha relatórios diferentes</p>
     <p v-else-if="!ready">Escolha dois relatórios</p>
     <p v-else-if="!diff.data.value">Carregando…</p>
     <p v-else-if="empty">Nada mudou entre as execuções</p>

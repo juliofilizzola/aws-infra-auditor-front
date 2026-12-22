@@ -26,7 +26,7 @@ const formatTags = (tags: Record<string, string> = {}) =>
 
 <template>
   <ErrorState
-    v-if="report.error.value && report.error.value.status !== 404"
+    v-if="report.error.value && ![400, 404].includes(report.error.value.status)"
     :message="report.error.value.message"
     @retry="report.run"
   />
