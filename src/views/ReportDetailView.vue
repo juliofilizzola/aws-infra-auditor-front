@@ -11,7 +11,7 @@ import SummaryCards from '@/components/SummaryCards.vue'
 
 const route = useRoute()
 const report = useAsync(() => getReport(String(route.params.id)))
-const filter = reactive<FindingFilter>({ severities: [], service: '', region: '', text: '' })
+const filter = reactive<FindingFilter>({ severities: [...SEVERITIES], service: '', region: '', text: '' })
 const tab = ref<'findings' | 'inventory' | 'errors'>('findings')
 
 onMounted(report.run)
