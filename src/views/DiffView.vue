@@ -43,31 +43,52 @@ onMounted(() => {
 </script>
 
 <template>
-  <h1>Comparação</h1>
+  <div class="page-head">
+    <RouterLink to="/" class="back-link">‹ Voltar para relatórios</RouterLink>
+    <h1>Comparar relatórios</h1>
+  </div>
   <ErrorState v-if="reports.error.value" :message="reports.error.value.message" @retry="reports.run" />
   <template v-else>
-    <div class="filters">
-      <select v-model="oldId" aria-label="Relatório antigo">
-        <option value="">Relatório antigo</option>
-        <option v-for="r in reports.data.value ?? []" :key="r.id" :value="r.id">{{ label(r) }}</option>
-      </select>
-      <select v-model="newId" aria-label="Relatório novo">
-        <option value="">Relatório novo</option>
-        <option v-for="r in reports.data.value ?? []" :key="r.id" :value="r.id">{{ label(r) }}</option>
-      </select>
-    </div>
+    <section class="card card-pad">
+      <div class="form-row">
+        <label class="field">
+          Antigo
+          <select v-model="oldId" class="mono">
+            <option value="">Escolha o relatório antigo</option>
+            <option v-for="r in reports.data.value ?? []" :key="r.id" :value="r.id">{{ label(r) }}</option>
+          </select>
+        </label>
+        <label class="field">
+          Novo
+          <select v-model="newId" class="mono">
+            <option value="">Escolha o relatório novo</option>
+            <option v-for="r in reports.data.value ?? []" :key="r.id" :value="r.id">{{ label(r) }}</option>
+          </select>
+        </label>
+      </div>
+    </section>
 
     <ErrorState v-if="diff.error.value" :message="diff.error.value.message" @retry="diff.run" />
-    <p v-else-if="same">Escolha relatórios diferentes</p>
-    <p v-else-if="!ready">Escolha dois relatórios</p>
-    <p v-else-if="!diff.data.value">Carregando…</p>
-    <p v-else-if="empty">Nada mudou entre as execuções</p>
+    <p v-else-if="same" class="status">Escolha relatórios diferentes</p>
+    <p v-else-if="!ready" class="status">Escolha dois relatórios</p>
+    <p v-else-if="!diff.data.value" class="muted">Carregando…</p>
     <template v-else>
-      <h2>Novas ({{ diff.data.value.new.length }})</h2>
-      <FindingsTable :findings="diff.data.value.new" />
-      <h2>Resolvidas ({{ diff.data.value.resolved.length }})</h2>
-      <FindingsTable :findings="diff.data.value.resolved" />
+      <div class="stats">
+        <div class="card stat"><div class="stat-label">Novos</div><div class="stat-value">{{ diff.data.value.new.length }}</div></div>
+        <div class="card stat"><div class="stat-label">Resolvidos</div><div class="stat-value">{{ diff.data.value.resolved.length }}</div></div>
+        <div class="card stat"><div class="stat-label">Sem mudança</div><div class="stat-value">{{ diff.data.value.unchanged }}</div></div>
+      </div>
+      <p v-if="empty" class="card empty">Nada mudou entre as execuções</p>
+      <template v-else>
+        <section class="card" aria-labelledby="new-h">
+          <div class="card-head"><h2 id="new-h">Novos findings · {{ diff.data.value.new.length }}</h2></div>
+          <FindingsTable :findings="diff.data.value.new" />
+        </section>
+        <section class="card" aria-labelledby="res-h">
+          <div class="card-head"><h2 id="res-h">Resolvidos · {{ diff.data.value.resolved.length }}</h2></div>
+          <FindingsTable :findings="diff.data.value.resolved" resolved />
+        </section>
+      </template>
     </template>
-    <p v-if="diff.data.value && ready">Sem mudança: {{ diff.data.value.unchanged }}</p>
   </template>
 </template>
