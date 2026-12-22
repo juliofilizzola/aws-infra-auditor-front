@@ -101,4 +101,44 @@ describe('useScan', () => {
     await vi.advanceTimersByTimeAsync(10000)
     expect(vi.mocked(getScan)).toHaveBeenCalledTimes(1)
   })
+
+  it('desmontar com startScan pendente não agenda polling', async () => {
+    let resolve!: (v: typeof running) => void
+    vi.mocked(startScan).mockReturnValue(new Promise((r) => (resolve = r)))
+    let api!: ReturnType<typeof useScan>
+    const Host = defineComponent({
+      setup() {
+        api = useScan(2000)
+        return () => h('div')
+      },
+    })
+    const w = mount(Host)
+
+    const p = api.start(req)
+    w.unmount()
+    resolve(running)
+    await p
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(vi.mocked(getScan)).not.toHaveBeenCalled()
+  })
+
+  it('busy fica true enquanto startScan está pendente', async () => {
+    let resolve!: (v: typeof running) => void
+    vi.mocked(startScan).mockReturnValue(new Promise((r) => (resolve = r)))
+    vi.mocked(getScan).mockResolvedValue(running)
+    const s = useScan(2000)
+
+    const p = s.start(req)
+    expect(s.busy.value).toBe(true)
+    resolve(running)
+    await p
+    expect(s.busy.value).toBe(true) // running
+  })
+
+  it('busy volta a false se startScan falhar', async () => {
+    vi.mocked(startScan).mockRejectedValue(new ApiError(500, 'x'))
+    const s = useScan(2000)
+    await s.start(req)
+    expect(s.busy.value).toBe(false)
+  })
 })
