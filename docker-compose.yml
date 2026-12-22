@@ -8,9 +8,16 @@ services:
       AWS_PROFILE: ${AWS_PROFILE:-default}
       AWS_CONFIG_FILE: /aws/config
       AWS_SHARED_CREDENTIALS_FILE: /aws/credentials
+      REDIS_URL: redis://redis:6379/0
     volumes:
       - ~/.aws:/aws:ro
       - ./reports:/reports
+    depends_on:
+      - redis
+  # Scan cache only: no published port and nothing written to disk.
+  redis:
+    image: redis:8-alpine
+    command: redis-server --save "" --appendonly no
   front:
     build: .
     ports:
