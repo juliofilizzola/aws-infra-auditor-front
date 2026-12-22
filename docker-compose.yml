@@ -1,0 +1,15 @@
+services:
+  auditor:
+    build: ../aws-infra-auditor
+    command: serve --addr 0.0.0.0:8080 --allowed-hosts auditor --reports-dir /reports
+    environment:
+      AWS_PROFILE: ${AWS_PROFILE:-default}
+    volumes:
+      - ~/.aws:/home/nonroot/.aws:ro
+      - ./reports:/reports
+  front:
+    build: .
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - auditor
