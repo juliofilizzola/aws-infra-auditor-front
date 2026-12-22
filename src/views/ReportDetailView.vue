@@ -30,81 +30,106 @@ const formatTags = (tags: Record<string, string> = {}) =>
     :message="report.error.value.message"
     @retry="report.run"
   />
-  <p v-else-if="report.error.value">
+  <p v-else-if="report.error.value" class="card empty">
     Relatório não encontrado. <RouterLink to="/">Voltar</RouterLink>
   </p>
-  <p v-else-if="!report.data.value">Carregando…</p>
+  <p v-else-if="!report.data.value" class="muted">Carregando…</p>
   <template v-else>
-    <h1>Relatório</h1>
-    <p>
-      Conta {{ report.data.value.account_id }} · {{ report.data.value.regions.join(', ') }} ·
-      {{ formatDate(report.data.value.generated_at) }}
-    </p>
+    <div class="page-head">
+      <RouterLink to="/" class="back-link">‹ Voltar para relatórios</RouterLink>
+      <h1 class="mono" style="font-size: 26px">{{ route.params.id }}</h1>
+      <p>
+        Gerado em {{ formatDate(report.data.value.generated_at) }} · {{ report.data.value.regions.join(', ') }} ·
+        conta {{ report.data.value.account_id }}
+      </p>
+    </div>
     <SummaryCards :summary="report.data.value.summary" />
 
-    <div role="tablist">
-      <button type="button" role="tab" :aria-selected="tab === 'findings'" @click="tab = 'findings'">Findings</button>
-      <button type="button" role="tab" :aria-selected="tab === 'inventory'" @click="tab = 'inventory'">Inventário</button>
-      <button
-        v-if="report.data.value.errors.length"
-        type="button"
-        role="tab"
-        :aria-selected="tab === 'errors'"
-        @click="tab = 'errors'"
-      >
-        Erros ({{ report.data.value.errors.length }})
-      </button>
-    </div>
+    <section class="card">
+      <div class="tabs" role="tablist" style="padding: 0 12px">
+        <button type="button" role="tab" :aria-selected="tab === 'findings'" @click="tab = 'findings'">Findings</button>
+        <button type="button" role="tab" :aria-selected="tab === 'inventory'" @click="tab = 'inventory'">Inventário</button>
+        <button
+          v-if="report.data.value.errors.length"
+          type="button"
+          role="tab"
+          :aria-selected="tab === 'errors'"
+          @click="tab = 'errors'"
+        >
+          Erros ({{ report.data.value.errors.length }})
+        </button>
+      </div>
 
-    <template v-if="tab === 'findings'">
-      <p v-if="sorted.length === 0">Nenhum problema encontrado</p>
-      <template v-else>
-        <div class="filters">
-          <label v-for="s in SEVERITIES" :key="s">
-            <input v-model="filter.severities" type="checkbox" :value="s" /> {{ s }}
-          </label>
-          <select v-model="filter.service" aria-label="Serviço">
-            <option value="">Todos os serviços</option>
-            <option v-for="s in options.services" :key="s" :value="s">{{ s }}</option>
-          </select>
-          <select v-model="filter.region" aria-label="Região">
-            <option value="">Todas as regiões</option>
-            <option v-for="r in options.regions" :key="r" :value="r">{{ r }}</option>
-          </select>
-          <input v-model="filter.text" type="search" placeholder="Buscar…" aria-label="Buscar" />
-        </div>
-        <p>{{ visible.length }} de {{ sorted.length }} findings</p>
-        <FindingsTable :findings="visible" />
+      <template v-if="tab === 'findings'">
+        <p v-if="sorted.length === 0" class="empty">Nenhum problema encontrado</p>
+        <template v-else>
+          <div class="card-head form-row" style="align-items: flex-end">
+            <fieldset class="severity">
+              <legend>Severidade</legend>
+              <div>
+                <label v-for="s in SEVERITIES" :key="s" class="pill" :class="`pill-${s.toLowerCase()}`">
+                  <input v-model="filter.severities" type="checkbox" :value="s" /> {{ s }}
+                </label>
+              </div>
+            </fieldset>
+            <label class="field narrow">
+              Serviço
+              <select v-model="filter.service">
+                <option value="">Todos</option>
+                <option v-for="s in options.services" :key="s" :value="s">{{ s }}</option>
+              </select>
+            </label>
+            <label class="field narrow">
+              Região
+              <select v-model="filter.region">
+                <option value="">Todas</option>
+                <option v-for="r in options.regions" :key="r" :value="r">{{ r }}</option>
+              </select>
+            </label>
+            <label class="field">
+              Buscar
+              <input v-model="filter.text" type="search" placeholder="recurso, regra ou mensagem" />
+            </label>
+          </div>
+          <p class="card-foot" style="margin: 0">
+            Mostrando <strong>{{ visible.length }} de {{ sorted.length }} findings</strong> · ordenados por severidade
+          </p>
+          <FindingsTable :findings="visible" />
+        </template>
       </template>
-    </template>
 
-    <table v-else-if="tab === 'inventory'">
-      <thead>
-        <tr><th>Serviço</th><th>Tipo</th><th>ID</th><th>Região</th><th>Estado</th><th>Tags</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="(r, i) in report.data.value.resources" :key="i">
-          <td>{{ r.service }}</td>
-          <td>{{ r.type }}</td>
-          <td>{{ r.id }}</td>
-          <td>{{ r.region }}</td>
-          <td>{{ r.state }}</td>
-          <td>{{ formatTags(r.tags) }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <div v-else-if="tab === 'inventory'" class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Serviço</th><th>Tipo</th><th>ID</th><th>Região</th><th>Estado</th><th>Tags</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="(r, i) in report.data.value.resources" :key="i">
+              <td class="mono">{{ r.service }}</td>
+              <td>{{ r.type }}</td>
+              <td class="mono" style="word-break: break-all">{{ r.id }}</td>
+              <td class="mono muted">{{ r.region }}</td>
+              <td>{{ r.state }}</td>
+              <td class="mono muted">{{ formatTags(r.tags) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <table v-else>
-      <thead>
-        <tr><th>Scanner</th><th>Região</th><th>Mensagem</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="(e, i) in report.data.value.errors" :key="i">
-          <td>{{ e.scanner }}</td>
-          <td>{{ e.region }}</td>
-          <td>{{ e.message }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <div v-else class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Scanner</th><th>Região</th><th>Mensagem</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="(e, i) in report.data.value.errors" :key="i">
+              <td class="mono">{{ e.scanner }}</td>
+              <td class="mono muted">{{ e.region }}</td>
+              <td>{{ e.message }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </template>
 </template>
